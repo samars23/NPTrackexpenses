@@ -18,6 +18,7 @@
       display: flex;
       justify-content: center;
       padding: 16px;
+      position: relative;
     }
 
     .app {
@@ -55,6 +56,59 @@
       font-weight: 700;
     }
 
+    .budget-input-section {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(20px);
+      padding: 16px;
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .budget-input-group {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .budget-input {
+      padding: 12px 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      text-align: center;
+      width: 140px;
+      background: white;
+    }
+
+    .budget-input:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+
+    .budget-btn {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(16,185,129,0.3);
+      transition: all 0.2s ease;
+    }
+
+    .budget-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(16,185,129,0.4);
+    }
+
     .summary-card {
       background: radial-gradient(circle at top right, #6366f1 0%, #8b5cf6 40%, #ffffff 120%);
       border-radius: 24px;
@@ -65,6 +119,37 @@
       color: white;
       box-shadow: 0 18px 40px rgba(79, 70, 229, 0.25);
       margin-bottom: 18px;
+      animation: float 6s ease-in-out infinite;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .summary-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: inherit;
+      filter: blur(20px);
+      z-index: -1;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes fadeInSlideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeOutSlideDown {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(-20px); }
     }
 
     .summary-text .label {
@@ -83,12 +168,29 @@
       margin-top: 4px;
     }
 
+    .progress-container {
+      width: 100%;
+      height: 6px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 3px;
+      margin-top: 12px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #059669);
+      border-radius: 3px;
+      transition: width 0.5s ease;
+      width: 0%;
+    }
+
     .add-btn {
-      width: 40px;
-      height: 40px;
+      width: 56px;
+      height: 56px;
       border-radius: 999px;
       border: none;
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.95);
       color: #4f46e5;
       font-size: 24px;
       font-weight: 700;
@@ -96,11 +198,26 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      box-shadow: 0 8px 25px rgba(255,255,255,0.4);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      backdrop-filter: blur(10px);
+    }
+
+    .add-btn:hover {
+      transform: scale(1.1) rotate(90deg);
+      box-shadow: 0 12px 35px rgba(255,255,255,0.6);
     }
 
     .input-group {
-      margin-top: 8px;
-      margin-bottom: 10px;
+      position: sticky;
+      bottom: 16px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(20px);
+      padding: 16px;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      margin: 0 4px 20px;
+      z-index: 100;
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
@@ -108,87 +225,186 @@
 
     .input-group input,
     .input-group button {
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid #e5e7eb;
-      font-size: 14px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 2px solid #e5e7eb;
+      font-size: 15px;
+      transition: all 0.2s ease;
     }
 
     .input-group input {
       flex: 1;
-      min-width: 120px;
+      min-width: 110px;
       background: white;
     }
 
+    .input-group input:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+
+    .input-group input.invalid {
+      border-color: #ef4444;
+      background: #fef2f2;
+    }
+
+    .input-group input.valid {
+      border-color: #10b981;
+      background: #f0fdf4;
+    }
+
     .input-group button {
-      background: #4f46e5;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
       color: white;
       border: none;
       cursor: pointer;
       flex-shrink: 0;
+      font-weight: 600;
     }
 
     .section-title {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin: 8px 2px 8px;
+      margin: 16px 0 12px;
     }
 
     .section-title h3 {
-      font-size: 16px;
+      font-size: 18px;
       color: #111827;
+      font-weight: 700;
     }
 
-    .see-all {
-      border: none;
-      background: transparent;
-      font-size: 12px;
-      color: #6366f1;
+    .filter-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .filter-btn {
+      padding: 6px 12px;
+      border: 1px solid #e5e7eb;
+      background: white;
+      border-radius: 20px;
+      font-size: 13px;
       cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: #6366f1;
+      color: white;
+      border-color: #6366f1;
     }
 
     .export-section {
       margin-bottom: 16px;
       text-align: center;
+      position: sticky;
+      top: 16px;
+      z-index: 50;
     }
 
     .export-btn {
       background: linear-gradient(135deg, #10b981, #059669);
       color: white;
       border: none;
-      padding: 14px 28px;
-      border-radius: 16px;
-      font-size: 15px;
-      font-weight: 600;
+      padding: 16px 32px;
+      border-radius: 20px;
+      font-size: 16px;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+      box-shadow: 0 12px 35px rgba(16, 185, 129, 0.4);
       transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .export-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s;
+    }
+
+    .export-btn:hover::before {
+      left: 100%;
+    }
+
+    .export-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 45px rgba(16, 185, 129, 0.5);
     }
 
     .export-btn:disabled {
       background: #9ca3af;
       cursor: not-allowed;
+      transform: none;
     }
 
     .expense-list {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 12px;
-      max-height: 520px;
-      overflow-y: auto;
+      grid-template-columns: repeat(auto-fill, minmax(min(180px, 100vw - 48px), 1fr));
+      gap: 14px;
       padding: 4px;
+      max-height: calc(100vh - 300px);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #e5e7eb transparent;
+    }
+
+    .expense-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .expense-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .expense-list::-webkit-scrollbar-thumb {
+      background: #e5e7eb;
+      border-radius: 2px;
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+      background-size: 200% 100%;
+      animation: loading 1.5s infinite;
+      border-radius: 16px;
+      height: 100px;
+    }
+
+    @keyframes loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
     }
 
     .expense-item {
       background: white;
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 4px 15px rgba(15, 23, 42, 0.08);
-      border: 1px solid #f1f5f9;
-      transition: all 0.3s ease;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 8px 25px rgba(15, 23, 42, 0.08);
+      border: 1px solid #f8fafc;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
       position: relative;
       overflow: hidden;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .expense-item.swiping {
+      transition: none;
+    }
+
+    .expense-item.deleting {
+      animation: fadeOutSlideDown 0.3s ease forwards;
     }
 
     .expense-item::before {
@@ -197,14 +413,32 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 4px;
+      height: 5px;
       background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-radius: 20px 20px 0 0;
+    }
+
+    .expense-item.small::before { 
+      background: linear-gradient(135deg, #10b981, #059669); 
+    }
+    
+    .expense-item.medium::before { 
+      background: linear-gradient(135deg, #f59e0b, #d97706); 
+    }
+    
+    .expense-item.large::before { 
+      background: linear-gradient(135deg, #ef4444, #dc2626); 
     }
 
     .expense-item:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 8px 25px rgba(99, 102, 241, 0.2);
+      transform: translateY(-6px);
+      box-shadow: 0 16px 45px rgba(99, 102, 241, 0.25);
       border-color: #e0e7ff;
+    }
+
+    .expense-icon {
+      font-size: 20px;
+      margin-bottom: 8px;
     }
 
     .expense-title {
@@ -212,7 +446,7 @@
       font-weight: 600;
       color: #111827;
       margin-bottom: 8px;
-      line-height: 1.3;
+      line-height: 1.4;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -220,97 +454,290 @@
     }
 
     .expense-meta {
-      font-size: 11px;
+      font-size: 12px;
       color: #9ca3af;
       margin-bottom: 12px;
       display: flex;
       align-items: center;
-      gap: 4px;
-    }
-
-    .expense-meta::before {
-      content: '📅';
-      font-size: 10px;
+      gap: 6px;
     }
 
     .expense-amount {
-      font-size: 18px;
+      font-size: 20px;
       font-weight: 700;
-      color: #ef4444;
-      margin-bottom: 8px;
+      margin-bottom: 16px;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.1);
     }
+
+    .expense-amount.small { color: #059669; }
+    .expense-amount.medium { color: #d97706; }
+    .expense-amount.large { color: #dc2626; }
 
     .delete {
       border: none;
-      background: #fef2f2;
+      background: linear-gradient(135deg, #fef2f2, #fee2e2);
       color: #ef4444;
-      font-size: 11px;
-      padding: 6px 12px;
-      border-radius: 8px;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 12px;
       cursor: pointer;
       width: 100%;
-      font-weight: 500;
+      font-weight: 600;
       transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(239,68,68,0.2);
     }
 
     .delete:hover {
-      background: #fee2e2;
-      transform: scale(1.02);
+      background: linear-gradient(135deg, #fee2e2, #fecaca);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(239,68,68,0.3);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      padding: 16px 24px;
+      border-radius: 16px;
+      font-weight: 600;
+      box-shadow: 0 20px 40px rgba(16,185,129,0.4);
+      opacity: 0;
+      transform: translateX(-50%) translateY(20px);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1000;
+    }
+
+    .toast.show, .toast.error {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.error {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+
+    @media (max-width: 360px) {
+      .expense-list {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      
+      .input-group {
+        padding: 12px;
+        bottom: 8px;
+      }
+      
+      .budget-input-group {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .budget-input {
+        width: 100%;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .app {
+        max-width: 500px;
+      }
+      
+      .expense-list {
+        gap: 16px;
+      }
     }
   </style>
 </head>
 
 <body>
   <div class="app">
+    <div class="export-section">
+      <button class="export-btn" id="exportBtn" disabled>📊 Loading PDF...</button>
+    </div>
+
+    <div class="budget-input-section">
+      <div class="budget-input-group">
+        <input type="number" id="budgetInput" class="budget-input" placeholder="50000" min="0" step="1000" />
+        <button class="budget-btn" id="setBudgetBtn">Set Budget</button>
+      </div>
+      <p style="font-size: 13px; color: #6b7280; margin-top: 8px;">Set your trip budget (updates everywhere instantly)</p>
+    </div>
+
     <header class="top-card">
       <div>
         <p class="hello">Hello,</p>
         <h2 class="name">Your Trip</h2>
       </div>
-      <div class="avatar-circle">₹</div>
+      <div class="avatar-circle">Rs.</div>
     </header>
 
     <section class="summary-card">
       <div class="summary-text">
         <p class="label">Total Trip Expenses</p>
-        <h1 class="amount">₹ <span id="total">0</span></h1>
+        <h1 class="amount">Rs. <span id="total">0</span></h1>
         <p class="sub-label">Across all your spends</p>
+        <div class="progress-container">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <p class="sub-label" id="budgetText">Budget: Rs.50,000</p>
       </div>
-      <button class="add-btn" onclick="focusCategory()">+</button>
+      <button class="add-btn" onclick="focusCategory()" title="Add Expense">➕</button>
     </section>
 
-    <div class="export-section">
-      <button class="export-btn" id="exportBtn" disabled>📊 Loading PDF...</button>
+    <div class="section-title">
+      <h3>Recent Expenses</h3>
+      <div class="filter-btns">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="date">Date</button>
+        <button class="filter-btn" data-filter="amount">Amount</button>
+      </div>
     </div>
 
+    <section id="expenses" class="expense-list">
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+    </section>
+
     <div class="input-group">
-      <input type="text" id="category" placeholder="Where? (e.g., Hotel Goa)" />
-      <input type="number" id="amount" placeholder="Amount in ₹" step="0.01" />
+      <input type="text" id="category" placeholder="Where? (e.g., Hotel Goa)" maxlength="50" />
+      <input type="number" id="amount" placeholder="Amount" step="0.01" min="0.01" />
       <input type="date" id="date" />
       <button id="addBtn">Add</button>
     </div>
-
-    <section class="section-title">
-      <h3>Recent Expenses</h3>
-      <button class="see-all" type="button">See all</button>
-    </section>
-
-    <section id="expenses" class="expense-list"></section>
   </div>
+
+  <div id="toast" class="toast"></div>
 
   <!-- jsPDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <script>
-    const budget = 50000;
     let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+    let currentFilter = 'all';
+    let swipeStartX = 0;
+    let currentSwipeIndex = -1;
+    let budget = parseFloat(localStorage.getItem("budget")) || 50000;
 
-    window.focusCategory = () => document.getElementById("category").focus();
+    const categoryIcons = {
+      'hotel': '🏨', 'food': '🍽️', 'transport': '🚕', 'fuel': '⛽',
+      'shopping': '🛍️', 'activity': '🎉', 'medical': '🏥', 'other': '📦'
+    };
+
+    window.focusCategory = () => {
+      const categoryInput = document.getElementById("category");
+      if (categoryInput) categoryInput.focus();
+    };
+
+    function getCategoryIcon(category) {
+      const lower = category.toLowerCase();
+      for (let key in categoryIcons) {
+        if (lower.includes(key)) return categoryIcons[key];
+      }
+      return '💳';
+    }
+
+    function getAmountClass(amount) {
+      if (amount < 1000) return 'small';
+      if (amount < 5000) return 'medium';
+      return 'large';
+    }
+
+    function formatCurrency(amount) {
+      return amount.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    }
 
     window.deleteExpense = function(i) {
-      expenses.splice(i, 1);
-      saveExpenses();
+      const items = document.querySelectorAll('.expense-item');
+      const item = items[i];
+      if (item) {
+        item.classList.add('deleting');
+        setTimeout(() => {
+          expenses.splice(i, 1);
+          saveExpenses();
+        }, 300);
+      }
     };
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      if (toast) {
+        toast.textContent = message;
+        toast.className = 'toast';
+        if (isError) toast.classList.add('error');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 4000);
+      }
+    }
+
+    function validateInputs() {
+      const category = document.getElementById('category');
+      const amount = document.getElementById('amount');
+      
+      if (!category || !amount) return false;
+      
+      const categoryValue = category.value.trim();
+      const amountValue = parseFloat(amount.value);
+      
+      category.classList.remove('invalid', 'valid');
+      amount.classList.remove('invalid', 'valid');
+      
+      if (!categoryValue) {
+        category.classList.add('invalid');
+        return false;
+      }
+      
+      if (isNaN(amountValue) || amountValue <= 0) {
+        amount.classList.add('invalid');
+        return false;
+      }
+      
+      category.classList.add('valid');
+      amount.classList.add('valid');
+      return true;
+    }
+
+    function addExpense() {
+      if (!validateInputs()) {
+        showToast('Please enter valid details', true);
+        return;
+      }
+
+      const categoryInput = document.getElementById("category");
+      const amountInput = document.getElementById("amount");
+      const dateInput = document.getElementById("date");
+
+      const category = categoryInput.value.trim();
+      const amount = parseFloat(amountInput.value);
+      const date = dateInput.value || new Date().toISOString().split("T")[0];
+
+      expenses.push({ category, amount, date });
+      categoryInput.value = "";
+      amountInput.value = "";
+      dateInput.value = "";
+      
+      saveExpenses();
+      showToast('✅ Expense added successfully!');
+    }
+
+    function setBudget() {
+      const budgetInput = document.getElementById('budgetInput');
+      const newBudget = parseFloat(budgetInput.value);
+      
+      if (isNaN(newBudget) || newBudget <= 0) {
+        showToast('Please enter valid budget amount', true);
+        return;
+      }
+      
+      budget = newBudget;
+      localStorage.setItem("budget", budget);
+      budgetInput.value = '';
+      updateTotal();
+      showToast(`✅ Budget set to Rs.${formatCurrency(budget)}`);
+    }
 
     function saveExpenses() {
       localStorage.setItem("expenses", JSON.stringify(expenses));
@@ -318,229 +745,299 @@
       renderExpenses();
     }
 
-    function addExpense() {
-      const category = categoryInput.value.trim();
-      const amount = parseFloat(amountInput.value);
-      const date = dateInput.value || new Date().toISOString().split("T")[0];
-
-      if (!category || isNaN(amount) || amount <= 0) {
-        alert("Enter valid details");
-        return;
-      }
-
-      expenses.push({ category, amount, date });
-
-      categoryInput.value = "";
-      amountInput.value = "";
-      dateInput.value = "";
-
-      saveExpenses();
-    }
-
-    const categoryInput = document.getElementById("category");
-    const amountInput = document.getElementById("amount");
-    const dateInput = document.getElementById("date");
-
     function updateTotal() {
       const total = expenses.reduce((s, e) => s + e.amount, 0);
-      document.getElementById("total").textContent = total.toFixed(2);
+      const percentage = Math.min((total / budget) * 100, 100);
+      
+      const totalEl = document.getElementById("total");
+      const progressBar = document.getElementById("progressBar");
+      const budgetText = document.getElementById("budgetText");
+      
+      if (totalEl) totalEl.textContent = formatCurrency(total);
+      if (progressBar) progressBar.style.width = percentage + '%';
+      
+      if (budgetText) {
+        if (total > budget) {
+          budgetText.textContent = `Budget: Rs.${formatCurrency(budget)} (Over by Rs.${formatCurrency(total - budget)})`;
+          budgetText.style.color = '#ef4444';
+        } else {
+          budgetText.textContent = `Budget: Rs.${formatCurrency(budget)} (Rs.${formatCurrency(budget - total)} remaining)`;
+          budgetText.style.color = 'inherit';
+        }
+      }
     }
 
     function renderExpenses() {
-      const el = document.getElementById("expenses");
-
+      const container = document.getElementById("expenses");
+      if (!container) return;
+      
       if (!expenses.length) {
-        el.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding: 40px 20px; color:#9ca3af;">
-          <div style="font-size: 48px; margin-bottom: 12px;">💸</div>
-          <p style="font-size: 15px; font-weight: 500;">No expenses added yet</p>
-          <p style="font-size: 13px; margin-top: 4px;">Start tracking your trip expenses above</p>
+        container.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding: 60px 20px; color:#9ca3af;">
+          <div style="font-size: 64px; margin-bottom: 16px;">✨</div>
+          <p style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">No expenses yet</p>
+          <p style="font-size: 14px;">Add your first expense above to get started</p>
         </div>`;
         return;
       }
 
-      el.innerHTML = expenses
-        .map(
-          (exp, i) => `
-        <article class="expense-item">
-          <h4 class="expense-title">${exp.category}</h4>
-          <p class="expense-meta">${exp.date}</p>
-          <p class="expense-amount">₹${exp.amount.toFixed(2)}</p>
-          <button class="delete" onclick="deleteExpense(${i})">Delete</button>
-        </article>`
-        )
+      const filteredExpenses = filterExpenses(expenses);
+      
+      container.innerHTML = filteredExpenses
+        .map((exp, i) => {
+          const globalIndex = expenses.indexOf(exp);
+          const amountClass = getAmountClass(exp.amount);
+          return `
+            <article class="expense-item ${amountClass}" 
+                     ontouchstart="handleTouchStart(event, ${globalIndex})" 
+                     ontouchmove="handleTouchMove(event, ${globalIndex})" 
+                     ontouchend="handleTouchEnd(${globalIndex})">
+              <div class="expense-icon">${getCategoryIcon(exp.category)}</div>
+              <h4 class="expense-title">${exp.category}</h4>
+              <p class="expense-meta">📅 ${exp.date}</p>
+              <p class="expense-amount ${amountClass}">Rs.${formatCurrency(exp.amount)}</p>
+              <button class="delete" onclick="deleteExpense(${globalIndex}); event.stopPropagation();">🗑️ Delete</button>
+            </article>
+          `;
+        })
         .join("");
-    }
-
-    /* PDF EXPORT - BEAUTIFUL DESIGN */
-    function exportToPDF() {
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-
-      const total = expenses.reduce((s, e) => s + e.amount, 0);
-
-      // Purple Gradient Header
-      doc.setFillColor(99, 102, 241);
-      doc.rect(0, 0, 210, 50, "F");
-      
-      // Add decorative accent
-      doc.setFillColor(139, 92, 246);
-      doc.rect(0, 0, 210, 6, "F");
-
-      // Title
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(26);
-      doc.setTextColor(255, 255, 255);
-      doc.text("Trip Expense Report", 105, 22, { align: "center" });
-
-      // Subtitle
-      doc.setFontSize(11);
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(224, 231, 255);
-      const date = new Date().toLocaleDateString('en-IN', { 
-        year: 'numeric', 
-        month: 'long', 
-        day: 'numeric' 
-      });
-      doc.text(`Generated on ${date}`, 105, 32, { align: "center" });
-
-      let y = 65;
-
-      // Total Spent Card with Shadow Effect
-      doc.setFillColor(249, 250, 251);
-      doc.roundedRect(14, y, 85, 32, 3, 3, "F");
-      
-      doc.setFillColor(239, 246, 255);
-      doc.roundedRect(14, y, 85, 32, 3, 3, "F");
-
-      doc.setFontSize(11);
-      doc.setFont("helvetica", "bold");
-      doc.setTextColor(79, 70, 229);
-      doc.text("TOTAL EXPENSES", 18, y + 10);
-
-      doc.setFontSize(22);
-      doc.setFont("helvetica", "bold");
-      doc.setTextColor(239, 68, 68);
-      doc.text(`Rs. ${total.toFixed(2)}`, 18, y + 24);
-
-      // Statistics Card
-      doc.setFillColor(254, 243, 199);
-      doc.roundedRect(107, y, 89, 32, 3, 3, "F");
-
-      doc.setFontSize(11);
-      doc.setFont("helvetica", "bold");
-      doc.setTextColor(146, 64, 14);
-      doc.text("TOTAL ITEMS", 111, y + 10);
-
-      doc.setFontSize(22);
-      doc.setFont("helvetica", "bold");
-      doc.setTextColor(217, 119, 6);
-      doc.text(`${expenses.length}`, 111, y + 24);
-
-      y += 50;
-
-      // Expenses Section Header
-      doc.setFontSize(16);
-      doc.setFont("helvetica", "bold");
-      doc.setTextColor(31, 41, 55);
-      doc.text("Expense Details", 14, y);
-
-      y += 12;
-
-      // Modern Table Header with rounded corners
-      doc.setFillColor(99, 102, 241);
-      doc.roundedRect(14, y - 8, 182, 12, 2, 2, "F");
-      
-      doc.setFontSize(11);
-      doc.setFont("helvetica", "bold");
-      doc.setTextColor(255, 255, 255);
-      doc.text("DATE", 20, y);
-      doc.text("CATEGORY", 60, y);
-      doc.text("AMOUNT (Rs.)", 170, y, { align: "right" });
-
-      y += 10;
-
-      // Table Body with modern styling
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-
-      expenses.forEach((item, index) => {
-        if (y > 265) {
-          doc.addPage();
-          y = 30;
-          
-          // Re-add header on new page
-          doc.setFillColor(99, 102, 241);
-          doc.roundedRect(14, y - 8, 182, 12, 2, 2, "F");
-          doc.setFontSize(11);
-          doc.setFont("helvetica", "bold");
-          doc.setTextColor(255, 255, 255);
-          doc.text("DATE", 20, y);
-          doc.text("CATEGORY", 60, y);
-          doc.text("AMOUNT (Rs.)", 170, y, { align: "right" });
-          y += 10;
-          doc.setFont("helvetica", "normal");
-          doc.setFontSize(10);
-        }
-
-        // Alternating row colors with rounded rectangles
-        if (index % 2 === 0) {
-          doc.setFillColor(248, 250, 252);
-          doc.roundedRect(14, y - 6, 182, 10, 1, 1, "F");
-        } else {
-          doc.setFillColor(255, 255, 255);
-          doc.roundedRect(14, y - 6, 182, 10, 1, 1, "F");
-        }
-
-        // Add subtle border
-        doc.setDrawColor(226, 232, 240);
-        doc.setLineWidth(0.1);
-        doc.roundedRect(14, y - 6, 182, 10, 1, 1, "S");
-
-        // Content
-        doc.setTextColor(71, 85, 105);
-        doc.text(item.date, 20, y);
-        
-        doc.setTextColor(31, 41, 55);
-        doc.setFont("helvetica", "normal");
-        const category = item.category.length > 35 ? 
-          item.category.substring(0, 35) + '...' : 
-          item.category;
-        doc.text(category, 60, y);
-        
-        doc.setFont("helvetica", "bold");
-        doc.setTextColor(239, 68, 68);
-        doc.text(`Rs. ${item.amount.toFixed(2)}`, 170, y, { align: "right" });
-
-        doc.setFont("helvetica", "normal");
-        y += 10;
-      });
-
-      // Footer
-      doc.setFontSize(8);
-      doc.setTextColor(156, 163, 175);
-      doc.setFont("helvetica", "italic");
-      const footerY = doc.internal.pageSize.height - 15;
-      doc.text("Generated by Trip Expense Tracker", 105, footerY, { align: "center" });
-      doc.text(`Page 1 of ${doc.internal.getNumberOfPages()}`, 105, footerY + 4, { align: "center" });
-
-      doc.save("trip-expenses-report.pdf");
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("addBtn").onclick = addExpense;
 
       setTimeout(() => {
-        if (window.jspdf?.jsPDF) {
-          document.getElementById("exportBtn").onclick = exportToPDF;
-          document.getElementById("exportBtn").textContent = "📊 Export Beautiful PDF";
-          document.getElementById("exportBtn").disabled = false;
+        document.querySelectorAll('.expense-item').forEach((item, i) => {
+          setTimeout(() => {
+            item.style.animation = 'fadeInSlideUp 0.5s ease forwards';
+          }, i * 50);
+        });
+      }, 100);
+    }
 
-          renderExpenses();
-          updateTotal();
+    function filterExpenses(expenses) {
+      switch(currentFilter) {
+        case 'date':
+          return [...expenses].sort((a, b) => new Date(b.date) - new Date(a.date));
+        case 'amount':
+          return [...expenses].sort((a, b) => b.amount - a.amount);
+        default:
+          return expenses.slice().reverse();
+      }
+    }
+
+    // Touch handlers
+    function handleTouchStart(e, index) {
+      swipeStartX = e.touches[0].clientX;
+      currentSwipeIndex = index;
+    }
+
+    function handleTouchMove(e, index) {
+      if (currentSwipeIndex !== index) return;
+      const currentX = e.touches[0].clientX;
+      const diff = swipeStartX - currentX;
+      const item = document.querySelectorAll('.expense-item')[index];
+      
+      if (diff > 50 && item) {
+        item.style.transform = `translateX(${-diff}px)`;
+        item.classList.add('swiping');
+      }
+    }
+
+    function handleTouchEnd(index) {
+      const item = document.querySelectorAll('.expense-item')[index];
+      if (item) {
+        const translateX = parseFloat(item.style.transform?.match(/-?[\d.]+/) || 0);
+        if (translateX < -80) {
+          deleteExpense(index);
         } else {
-          document.getElementById("exportBtn").textContent = "❌ PDF Error - Refresh";
+          item.style.transform = '';
+          item.classList.remove('swiping');
         }
-      }, 400);
+      }
+    }
+
+    // ✅ FIXED PDF EXPORT - Rs. everywhere + Manual Budget!
+    async function exportToPDF() {
+      try {
+        showToast('Generating PDF...');
+        
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        const total = expenses.reduce((s, e) => s + e.amount, 0);
+        const date = new Date().toLocaleDateString('en-IN');
+
+        // Header
+        doc.setFillColor(99, 102, 241);
+        doc.rect(0, 0, 210, 40, 'F');
+        doc.setFillColor(139, 92, 246);
+        doc.rect(0, 0, 210, 6, 'F');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(24);
+        doc.setTextColor(255, 255, 255);
+        doc.text('Trip Expense Report', 105, 22, { align: 'center' });
+
+        doc.setFontSize(12);
+        doc.setFont('helvetica', 'normal');
+        doc.text(`Generated: ${date} | Budget: Rs.${formatCurrency(budget)} | Total: Rs.${formatCurrency(total)}`, 105, 32, { align: 'center' });
+
+        let y = 55;
+
+        // Summary Cards - ALL Rs.
+        doc.setFillColor(16, 185, 129);
+        doc.roundedRect(15, y, 85, 30, 4, 4, 'F');
+        doc.setFontSize(12);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(255, 255, 255);
+        doc.text('TOTAL SPENT', 19, y + 12);
+        doc.setFontSize(20);
+        doc.text(`Rs.${formatCurrency(total)}`, 19, y + 26);
+
+        doc.setFillColor(245, 158, 11);
+        doc.roundedRect(110, y, 85, 30, 4, 4, 'F');
+        doc.setFontSize(12);
+        doc.setTextColor(255, 255, 255);
+        doc.text('ITEMS', 114, y + 12);
+        doc.setFontSize(20);
+        doc.text(expenses.length.toString(), 114, y + 26);
+
+        doc.setFillColor(239, 68, 68);
+        doc.roundedRect(15, y + 35, 180, 25, 4, 4, 'F');
+        doc.setFontSize(12);
+        doc.setTextColor(255, 255, 255);
+        doc.text('BUDGET INFO', 19, y + 47);
+        doc.setFontSize(16);
+        const remaining = budget - total;
+        doc.text(remaining >= 0 ? `Remaining: Rs.${formatCurrency(remaining)}` : `Over Budget: Rs.${formatCurrency(Math.abs(remaining))}`, 19, y + 60);
+
+        y += 80;
+
+        // Expenses Table - ALL Rs.
+        doc.setFontSize(16);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(31, 41, 55);
+        doc.text('All Expenses', 15, y);
+        y += 15;
+
+        // Table Header
+        doc.setFillColor(99, 102, 241);
+        doc.roundedRect(15, y - 8, 180, 12, 2, 2, 'F');
+        doc.setFontSize(11);
+        doc.setTextColor(255, 255, 255);
+        doc.text('DATE', 20, y);
+        doc.text('DESCRIPTION', 55, y);
+        doc.text('AMOUNT', 165, y, { align: 'right' });
+        y += 12;
+
+        // Table Rows
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'normal');
+
+        expenses.forEach((item, index) => {
+          if (y > 260) {
+            doc.addPage();
+            y = 25;
+            doc.setFillColor(99, 102, 241);
+            doc.roundedRect(15, y - 8, 180, 12, 2, 2, 'F');
+            doc.setFontSize(11);
+            doc.setTextColor(255, 255, 255);
+            doc.text('DATE', 20, y);
+            doc.text('DESCRIPTION', 55, y);
+            doc.text('AMOUNT', 165, y, { align: 'right' });
+            y += 12;
+          }
+
+          const rowColor = index % 2 === 0 ? [248, 250, 252] : [255, 255, 255];
+          doc.setFillColor(...rowColor);
+          doc.roundedRect(15, y - 5, 180, 10, 1, 1, 'F');
+
+          doc.setTextColor(71, 85, 105);
+          doc.text(item.date, 20, y);
+          
+          const desc = item.category.length > 25 ? item.category.substring(0, 25) + '...' : item.category;
+          doc.setTextColor(31, 41, 55);
+          doc.text(desc, 55, y);
+          
+          doc.setFont('helvetica', 'bold');
+          doc.setTextColor(239, 68, 68);
+          doc.text(`Rs.${formatCurrency(item.amount)}`, 165, y, { align: 'right' });
+          
+          doc.setFont('helvetica', 'normal');
+          y += 12;
+        });
+
+        // Footer
+        const pageCount = doc.internal.getNumberOfPages();
+        doc.setFontSize(8);
+        doc.setTextColor(156, 163, 175);
+        doc.text(`Trip Expense Tracker | Budget: Rs.${formatCurrency(budget)} | Page ${pageCount}`, 105, 290, { align: 'center' });
+
+        // Save PDF
+        doc.save(`trip-expenses-${date}.pdf`);
+        showToast('✅ PDF exported successfully!');
+        
+      } catch (error) {
+        console.error('PDF Error:', error);
+        showToast('❌ PDF export failed. Please try again.', true);
+      }
+    }
+
+    // Initialize app
+    document.addEventListener("DOMContentLoaded", () => {
+      // Set initial budget input value
+      document.getElementById('budgetInput').value = budget;
+      
+      const addBtn = document.getElementById("addBtn");
+      const setBudgetBtn = document.getElementById("setBudgetBtn");
+      if (addBtn) addBtn.onclick = addExpense;
+      if (setBudgetBtn) setBudgetBtn.onclick = setBudget;
+      
+      // Enter key support
+      document.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          if (e.target.id === 'budgetInput') {
+            setBudget();
+          } else if (e.target.id === 'category' || e.target.id === 'amount' || e.target.id === 'date') {
+            addExpense();
+          }
+        }
+      });
+
+      // Input validation
+      const categoryInput = document.getElementById("category");
+      const amountInput = document.getElementById("amount");
+      const dateInput = document.getElementById("date");
+      
+      if (categoryInput) categoryInput.addEventListener('input', validateInputs);
+      if (amountInput) {
+        amountInput.addEventListener('input', validateInputs);
+        amountInput.placeholder = 'Amount (Rs.)';
+      }
+      if (dateInput) dateInput.value = new Date().toISOString().split("T")[0];
+
+      // Filter buttons
+      document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('filter-btn')) {
+          document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+          e.target.classList.add('active');
+          currentFilter = e.target.dataset.filter;
+          renderExpenses();
+        }
+      });
+
+      // PDF Export Setup
+      setTimeout(() => {
+        const exportBtn = document.getElementById("exportBtn");
+        if (exportBtn && window.jspdf) {
+          exportBtn.onclick = exportToPDF;
+          exportBtn.textContent = "📊 Export PDF Report";
+          exportBtn.disabled = false;
+        }
+
+        renderExpenses();
+        updateTotal();
+        
+        setTimeout(() => {
+          document.querySelectorAll('.skeleton').forEach(el => el.remove());
+        }, 800);
+      }, 1000);
     });
   </script>
 </body>
