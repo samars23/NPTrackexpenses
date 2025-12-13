@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Trip Expenses Tracker</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     * {
       margin: 0;
@@ -208,7 +211,6 @@
       box-shadow: 0 12px 35px rgba(255,255,255,0.6);
     }
 
-    /* NEW: Input Section - Repositioned above expense list */
     .input-section {
       background: rgba(255,255,255,0.95);
       backdrop-filter: blur(20px);
@@ -265,7 +267,6 @@
       flex-shrink: 0;
     }
 
-    /* NEW: Scroll Buttons */
     .scroll-buttons {
       position: fixed;
       right: 16px;
@@ -357,28 +358,28 @@
       border-color: #6366f1;
     }
 
+    /* NEW: Updated Export Section */
     .export-section {
+      display: flex;
+      gap: 12px;
       margin-bottom: 16px;
-      text-align: center;
-      position: sticky;
-      top: 16px;
-      z-index: 50;
+      flex-wrap: wrap;
     }
 
     .export-btn {
-      background: linear-gradient(135deg, #10b981, #059669);
       color: white;
       border: none;
-      padding: 16px 32px;
+      padding: 16px 24px;
       border-radius: 20px;
       font-size: 16px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 12px 35px rgba(16, 185, 129, 0.4);
+      box-shadow: 0 12px 35px rgba(0,0,0,0.2);
       transition: all 0.3s ease;
       position: relative;
       overflow: hidden;
-      width: 100%;
+      flex: 1;
+      min-width: 140px;
     }
 
     .export-btn::before {
@@ -398,18 +399,63 @@
 
     .export-btn:hover {
       transform: translateY(-2px);
-      box-shadow: 0 16px 45px rgba(16, 185, 129, 0.5);
+      box-shadow: 0 16px 45px rgba(0,0,0,0.3);
     }
 
     .export-btn:disabled {
       background: #9ca3af;
       cursor: not-allowed;
       transform: none;
+      opacity: 0.5;
     }
 
-    /* Scrollable Expenses Container */
+    .export-btn-excel {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    }
+
+    .export-btn-pdf {
+      background: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    /* NEW: Chart Section */
+    .chart-section {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      margin: 16px 4px 0;
+      position: relative;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 280px;
+      margin: 0 auto;
+    }
+
+    .chart-title {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 16px;
+    }
+
+    .no-data-chart {
+      text-align: center;
+      color: #9ca3af;
+      padding: 60px 20px;
+    }
+
+    .no-data-chart div {
+      font-size: 64px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
     .expenses-container {
-      max-height: calc(100vh - 380px);
+      max-height: calc(100vh - 500px);
       overflow-y: auto;
       scrollbar-width: thin;
       scrollbar-color: #e5e7eb transparent;
@@ -601,6 +647,10 @@
         right: 12px;
         bottom: 110px;
       }
+
+      .export-section {
+        flex-direction: column;
+      }
     }
 
     @media (min-width: 768px) {
@@ -613,7 +663,7 @@
       }
 
       .expenses-container {
-        max-height: calc(100vh - 420px);
+        max-height: calc(100vh - 520px);
       }
     }
   </style>
@@ -621,8 +671,10 @@
 
 <body>
   <div class="app">
+    <!-- NEW: Dual Export Buttons -->
     <div class="export-section">
-      <button class="export-btn" id="exportBtn" disabled>📊 Loading PDF...</button>
+      <button class="export-btn export-btn-excel" id="exportExcelBtn" disabled>📊 Export Excel</button>
+      <button class="export-btn export-btn-pdf" id="exportPdfBtn" disabled>📄 Export PDF</button>
     </div>
 
     <div class="budget-input-section">
@@ -654,13 +706,20 @@
       <button class="add-btn" onclick="focusCategory()" title="Add Expense">➕</button>
     </section>
 
-    <!-- NEW: Input Section - Moved Above Expenses -->
     <div class="input-section">
       <div class="input-group">
-        <input type="text" id="category" placeholder="Where? (e.g., Hotel Goa)" maxlength="50" />
+        <input type="text" id="category" placeholder="Where? (e.g., Petrol, Drinks, Hotel)" maxlength="50" />
         <input type="number" id="amount" placeholder="Amount" step="0.01" min="0.01" />
         <input type="date" id="date" />
         <button id="addBtn">Add</button>
+      </div>
+    </div>
+
+    <!-- NEW: Expense Category Chart -->
+    <div class="chart-section">
+      <h3 class="chart-title">Expense Breakdown</h3>
+      <div class="chart-container">
+        <canvas id="expenseChart"></canvas>
       </div>
     </div>
 
@@ -673,7 +732,6 @@
       </div>
     </div>
 
-    <!-- NEW: Scrollable Container for Expenses -->
     <div class="expenses-container" id="expensesContainer">
       <section id="expenses" class="expense-list">
         <div class="skeleton"></div>
@@ -683,7 +741,6 @@
     </div>
   </div>
 
-  <!-- NEW: Scroll Buttons -->
   <div class="scroll-buttons" id="scrollButtons">
     <button class="scroll-btn scroll-top" id="scrollTopBtn" title="Scroll to Top">⬆</button>
     <button class="scroll-btn scroll-bottom" id="scrollBottomBtn" title="Scroll to Bottom">⬇</button>
@@ -691,26 +748,26 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- jsPDF -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
   <script>
     let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
     let currentFilter = 'all';
     let swipeStartX = 0;
     let currentSwipeIndex = -1;
     let budget = parseFloat(localStorage.getItem("budget")) || 50000;
+    let expenseChart = null;
 
     const categoryIcons = {
-      'hotel': '🏨', 'food': '🍽️', 'transport': '🚕', 'fuel': '⛽',
-      'shopping': '🛍️', 'activity': '🎉', 'medical': '🏥', 'other': '📦'
+      'petrol': '⛽', 'fuel': '⛽', 'gas': '⛽', 'drinks': '🥤', 'coffee': '☕', 'juice': '🧃',
+      'food': '🍽️', 'meal': '🍽️', 'lunch': '🍽️', 'dinner': '🍽️', 'hotel': '🏨', 'stay': '🏨',
+      'transport': '🚕', 'taxi': '🚕', 'bus': '🚌', 'shopping': '🛍️', 'shop': '🛍️',
+      'activity': '🎉', 'medical': '🏥', 'other': '📦'
     };
 
     window.focusCategory = () => {
       const categoryInput = document.getElementById("category");
       if (categoryInput) {
         categoryInput.focus();
-        categoryInput.click(); // Force input focus
+        categoryInput.click();
       }
     };
 
@@ -732,11 +789,9 @@
       return amount.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
     }
 
-    // ✅ UPDATED: Delete function with confirmation dialog
     window.deleteExpense = function(i) {
-      // Show confirmation dialog
       if (!confirm(`Are you sure you want to delete this expense?\n\n"${expenses[i]?.category || 'Expense'}" - Rs.${formatCurrency(expenses[i]?.amount || 0)}\n\nThis action cannot be undone.`)) {
-        return; // User cancelled - do nothing
+        return;
       }
       
       const items = document.querySelectorAll('.expense-item');
@@ -828,11 +883,158 @@
       showToast(`✅ Budget set to Rs.${formatCurrency(budget)}`);
     }
 
+    // NEW: Generate expense categories data for chart
+    function getExpenseCategories() {
+      const categories = {};
+      expenses.forEach(exp => {
+        const cat = exp.category.toLowerCase();
+        let categoryKey = 'Other';
+        if (cat.includes('petrol') || cat.includes('fuel') || cat.includes('gas')) categoryKey = 'Petrol';
+        else if (cat.includes('drink') || cat.includes('coffee') || cat.includes('juice')) categoryKey = 'Drinks';
+        else if (cat.includes('hotel') || cat.includes('stay')) categoryKey = 'Hotel';
+        else if (cat.includes('food') || cat.includes('meal') || cat.includes('lunch') || cat.includes('dinner')) categoryKey = 'Food';
+        else if (cat.includes('transport') || cat.includes('taxi') || cat.includes('bus')) categoryKey = 'Transport';
+        else if (cat.includes('shop') || cat.includes('shopping')) categoryKey = 'Shopping';
+        
+        categories[categoryKey] = (categories[categoryKey] || 0) + exp.amount;
+      });
+      return categories;
+    }
+
+    // NEW: Update Expense Chart
+    function updateExpenseChart() {
+      const chartContainer = document.querySelector('.chart-container');
+      const ctx = document.getElementById('expenseChart')?.getContext('2d');
+      if (!ctx || !chartContainer) return;
+
+      const categories = getExpenseCategories();
+      const labels = Object.keys(categories);
+      const data = Object.values(categories);
+
+      if (labels.length === 0) {
+        chartContainer.innerHTML = `
+          <div class="no-data-chart">
+            <div>📊</div>
+            <p style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">No expenses yet</p>
+            <p style="font-size: 14px;">Add expenses to see breakdown</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Destroy existing chart
+      if (expenseChart) {
+        expenseChart.destroy();
+        expenseChart = null;
+      }
+
+      chartContainer.innerHTML = '<canvas id="expenseChart"></canvas>';
+      const newCanvas = document.getElementById('expenseChart');
+      const newCtx = newCanvas.getContext('2d');
+
+      expenseChart = new Chart(newCtx, {
+        type: 'doughnut',
+        data: {
+          labels: labels,
+          datasets: [{
+            data: data,
+            backgroundColor: [
+              '#ef4444', '#f59e0b', '#10b981', '#3b82f6', 
+              '#8b5cf6', '#ec4899', '#f97316', '#06b6d4'
+            ],
+            borderColor: '#ffffff',
+            borderWidth: 3,
+            hoverOffset: 10
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                padding: 20,
+                usePointStyle: true,
+                font: { size: 13 }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                  const percentage = ((context.parsed / total) * 100).toFixed(1);
+                  return `${context.label}: Rs.${formatCurrency(context.parsed)} (${percentage}%)`;
+                }
+              }
+            }
+          },
+          animation: {
+            animateRotate: true,
+            duration: 1500
+          }
+        }
+      });
+    }
+
+    // NEW: Export to Excel
+    function exportToExcel() {
+      try {
+        showToast('Generating Excel...');
+        
+        const wb = XLSX.utils.book_new();
+        
+        // Expenses worksheet
+        const expensesData = expenses.map(exp => ({
+          Date: exp.date,
+          Category: exp.category,
+          Amount: `Rs. ${formatCurrency(exp.amount)}`
+        }));
+        
+        const ws = XLSX.utils.json_to_sheet(expensesData);
+        XLSX.utils.book_append_sheet(wb, ws, "Expenses");
+        
+        // Summary worksheet
+        const total = expenses.reduce((s, e) => s + e.amount, 0);
+        const categories = getExpenseCategories();
+        const summaryData = [
+          ["SUMMARY", ""],
+          ["Total Expenses", `Rs. ${formatCurrency(total)}`],
+          ["Budget", `Rs. ${formatCurrency(budget)}`],
+          ["Remaining", `Rs. ${formatCurrency(budget - total)}`],
+          [],
+          ["CATEGORY BREAKDOWN", ""],
+          ...Object.entries(categories).map(([cat, amt]) => [cat, `Rs. ${formatCurrency(amt)}`])
+        ];
+        
+        const summaryWs = XLSX.utils.aoa_to_sheet(summaryData);
+        XLSX.utils.book_append_sheet(wb, summaryWs, "Summary");
+        
+        // Auto-fit columns for expenses sheet
+        const colWidths = [
+          {wch: 12}, // Date
+          {wch: 25}, // Category
+          {wch: 15}  // Amount
+        ];
+        ws['!cols'] = colWidths;
+        
+        const date = new Date().toISOString().split('T')[0];
+        XLSX.writeFile(wb, `trip-expenses-${date}.xlsx`);
+        showToast('✅ Excel exported successfully!');
+        
+      } catch (error) {
+        console.error('Excel Export Error:', error);
+        showToast('❌ Excel export failed. Please try again.', true);
+      }
+    }
+
     function saveExpenses() {
       localStorage.setItem("expenses", JSON.stringify(expenses));
       updateTotal();
       renderExpenses();
       updateScrollButtons();
+      updateExpenseChart();
+      updateExportButtons();
     }
 
     function updateTotal() {
@@ -857,7 +1059,6 @@
       }
     }
 
-    /* NEW: Scroll Functions */
     function scrollToTop() {
       document.documentElement.scrollTo({
         top: 0,
@@ -942,7 +1143,6 @@
       }
     }
 
-    // Touch handlers
     function handleTouchStart(e, index) {
       swipeStartX = e.touches[0].clientX;
       currentSwipeIndex = index;
@@ -973,7 +1173,7 @@
       }
     }
 
-    // ✅ FIXED PDF EXPORT - Rs. everywhere + Manual Budget!
+    // PDF Export (unchanged)
     async function exportToPDF() {
       try {
         showToast('Generating PDF...');
@@ -984,7 +1184,6 @@
         const total = expenses.reduce((s, e) => s + e.amount, 0);
         const date = new Date().toLocaleDateString('en-IN');
 
-        // Header
         doc.setFillColor(99, 102, 241);
         doc.rect(0, 0, 210, 40, 'F');
         doc.setFillColor(139, 92, 246);
@@ -1001,7 +1200,6 @@
 
         let y = 55;
 
-        // Summary Cards - ALL Rs.
         doc.setFillColor(16, 185, 129);
         doc.roundedRect(15, y, 85, 30, 4, 4, 'F');
         doc.setFontSize(12);
@@ -1030,14 +1228,12 @@
 
         y += 80;
 
-        // Expenses Table - ALL Rs.
         doc.setFontSize(16);
         doc.setFont('helvetica', 'bold');
         doc.setTextColor(31, 41, 55);
         doc.text('All Expenses', 15, y);
         y += 15;
 
-        // Table Header
         doc.setFillColor(99, 102, 241);
         doc.roundedRect(15, y - 8, 180, 12, 2, 2, 'F');
         doc.setFontSize(11);
@@ -1047,7 +1243,6 @@
         doc.text('AMOUNT', 165, y, { align: 'right' });
         y += 12;
 
-        // Table Rows
         doc.setFontSize(10);
         doc.setFont('helvetica', 'normal');
 
@@ -1084,13 +1279,11 @@
           y += 12;
         });
 
-        // Footer
         const pageCount = doc.internal.getNumberOfPages();
         doc.setFontSize(8);
         doc.setTextColor(156, 163, 175);
         doc.text(`Trip Expense Tracker | Budget: Rs.${formatCurrency(budget)} | Page ${pageCount}`, 105, 290, { align: 'center' });
 
-        // Save PDF
         doc.save(`trip-expenses-${date}.pdf`);
         showToast('✅ PDF exported successfully!');
         
@@ -1100,30 +1293,47 @@
       }
     }
 
+    // NEW: Update Export Buttons
+    function updateExportButtons() {
+      const exportExcelBtn = document.getElementById('exportExcelBtn');
+      const exportPdfBtn = document.getElementById('exportPdfBtn');
+      
+      const hasData = expenses.length > 0;
+      
+      if (exportExcelBtn) {
+        exportExcelBtn.disabled = !hasData;
+      }
+      
+      if (exportPdfBtn) {
+        exportPdfBtn.disabled = !hasData;
+      }
+    }
+
     // Initialize app
     document.addEventListener("DOMContentLoaded", () => {
-      // Set initial budget input value
       document.getElementById('budgetInput').value = budget;
       
       const addBtn = document.getElementById("addBtn");
       const setBudgetBtn = document.getElementById("setBudgetBtn");
+      const exportExcelBtn = document.getElementById('exportExcelBtn');
+      const exportPdfBtn = document.getElementById('exportPdfBtn');
+      
       if (addBtn) addBtn.onclick = addExpense;
       if (setBudgetBtn) setBudgetBtn.onclick = setBudget;
+      if (exportExcelBtn) exportExcelBtn.onclick = exportToExcel;
+      if (exportPdfBtn) exportPdfBtn.onclick = exportToPDF;
       
-      // NEW: Scroll button event listeners
       const scrollTopBtn = document.getElementById('scrollTopBtn');
       const scrollBottomBtn = document.getElementById('scrollBottomBtn');
       if (scrollTopBtn) scrollTopBtn.onclick = scrollToTop;
       if (scrollBottomBtn) scrollBottomBtn.onclick = scrollToBottom;
       
-      // NEW: Scroll listeners
       const expensesContainer = document.getElementById('expensesContainer');
       if (expensesContainer) {
         expensesContainer.addEventListener('scroll', updateScrollButtons);
         window.addEventListener('resize', updateScrollButtons);
       }
       
-      // Enter key support
       document.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') {
           if (e.target.id === 'budgetInput') {
@@ -1134,7 +1344,6 @@
         }
       });
 
-      // Input validation
       const categoryInput = document.getElementById("category");
       const amountInput = document.getElementById("amount");
       const dateInput = document.getElementById("date");
@@ -1146,7 +1355,6 @@
       }
       if (dateInput) dateInput.value = new Date().toISOString().split("T")[0];
 
-      // Filter buttons
       document.addEventListener('click', (e) => {
         if (e.target.classList.contains('filter-btn')) {
           document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
@@ -1156,23 +1364,15 @@
         }
       });
 
-      // PDF Export Setup
+      renderExpenses();
+      updateTotal();
+      updateScrollButtons();
+      updateExpenseChart();
+      updateExportButtons();
+      
       setTimeout(() => {
-        const exportBtn = document.getElementById("exportBtn");
-        if (exportBtn && window.jspdf) {
-          exportBtn.onclick = exportToPDF;
-          exportBtn.textContent = "📊 Export PDF Report";
-          exportBtn.disabled = false;
-        }
-
-        renderExpenses();
-        updateTotal();
-        updateScrollButtons();
-        
-        setTimeout(() => {
-          document.querySelectorAll('.skeleton').forEach(el => el.remove());
-        }, 800);
-      }, 1000);
+        document.querySelectorAll('.skeleton').forEach(el => el.remove());
+      }, 800);
     });
   </script>
 </body>
